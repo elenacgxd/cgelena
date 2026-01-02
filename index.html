@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mi Primer Pong Web</title>
+    <style>
+        body {
+            background-color: #222;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background-color: black;
+            border: 4px solid white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>PONG C++ a WEB</h1>
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+    <p>Jugador 1: W/S  |  Jugador 2: Flechas Arriba/Abajo</p>
+
+    <script>
+        // --- 1. CONFIGURACIÓN (SETUP) ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Variables de la pelota
+        let x = canvas.width / 2;
+        let y = canvas.height / 2;
+        let dirX = 4; // Velocidad X
+        let dirY = 4; // Velocidad Y
+
+        // Raquetas
+        const paddleHeight = 80;
+        const paddleWidth = 10;
+        let p1Y = (canvas.height - paddleHeight) / 2;
+        let p2Y = (canvas.height - paddleHeight) / 2;
+
+        // Puntajes
+        let score1 = 0;
+        let score2 = 0;
+
+        // Teclado (Para guardar qué tecla está presionada)
+        let keys = {};
+
+        // Escuchar el teclado (Input)
+        document.addEventListener('keydown', (e) => keys[e.key] = true);
+        document.addEventListener('keyup', (e) => keys[e.key] = false);
+
+        // --- 2. LÓGICA (LOGIC) ---
+        function update() {
+            // Mover Raqueta 1 (W y S)
+            if (keys['w'] || keys['W']) {
+                if (p1Y > 0) p1Y -= 6;
+            }
+            if (keys['s'] || keys['S']) {
+                if (p1Y < canvas.height - paddleHeight) p1Y += 6;
+            }
+
+            // Mover Raqueta 2 (Flechas)
+            if (keys['ArrowUp']) {
+                if (p2Y > 0) p2Y -= 6;
+            }
+            if (keys['ArrowDown']) {
+                if (p2Y < canvas.height - paddleHeight) p2Y += 6;
+            }
+
+            // Mover Pelota
+            x += dirX;
+            y += dirY;
+
+            // Rebote Arriba y Abajo
+            if (y <= 0 || y >= canvas.height) {
+                dirY = -dirY;
+            }
+
+            // Rebote con Raquetas
+            // Raqueta Izquierda
+            if (x <= paddleWidth && y > p1Y && y < p1Y + paddleHeight) {
+                dirX = -dirX;
+            }
+            // Raqueta Derecha
+            if (x >= canvas.width - paddleWidth && y > p2Y && y < p2Y + paddleHeight) {
+                dirX = -dirX;
+            }
+
+            // Puntos y Reset
+            if (x < 0) {
+                score2++;
+                resetBall();
+            }
+            if (x > canvas.width) {
+                score1++;
+                resetBall();
+            }
+        }
+
+        function resetBall() {
+            x = canvas.width / 2;
+            y = canvas.height / 2;
+            dirX = -dirX; // Cambio de saque
+        }
+
+        // --- 3. DIBUJAR (DRAW) ---
+        function draw() {
+            // Limpiar pantalla (Borrar lo anterior)
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar Pelota
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dibujar Raquetas
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, p1Y, paddleWidth, paddleHeight); // P1
+            ctx.fillRect(canvas.width - paddleWidth, p2Y, paddleWidth, paddleHeight); // P2
+
+            // Dibujar Puntaje
+            ctx.font = "20px Arial";
+            ctx.fillText(score1, 100, 50);
+            ctx.fillText(score2, canvas.width - 100, 50);
+        }
+
+        // --- BUCLE DEL JUEGO ---
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop); // Llama a esta función una y otra vez
+        }
+
+        // Arrancar el juego
+        gameLoop();
+
+    </script>
+</body>
+</html>
